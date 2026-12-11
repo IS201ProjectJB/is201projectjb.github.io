@@ -1,0 +1,195 @@
+/* =========================================================
+   custom.css - Jaxon Bak
+   My own overrides for the Start Bootstrap Resume theme.
+   Swaps the theme's rust orange for a navy + gold palette
+   and styles the skill, interest, and footer blocks.
+   ========================================================= */
+
+:root {
+    --jb-navy: #102a4a;
+    --jb-navy-dark: #0a1d34;
+    --jb-gold: #c9962b;
+    --jb-gold-light: #e8be5c;
+    --jb-ink: #2b3440;
+    --jb-muted: #5f6b7a;
+    --jb-card: #f5f7fa;
+    --bs-primary: #102a4a;
+    --bs-primary-rgb: 16, 42, 74;
+    --bs-link-color: #1d4f8c;
+    --bs-link-hover-color: #102a4a;
+}
+
+body {
+    color: var(--jb-ink);
+}
+
+/* Side navigation */
+#sideNav.bg-primary {
+    background-color: var(--jb-navy) !important;
+    background-image: linear-gradient(180deg, #102a4a 0%, #0a1d34 100%);
+}
+
+#sideNav .navbar-nav .nav-item .nav-link {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+#sideNav .navbar-nav .nav-item .nav-link:hover,
+#sideNav .navbar-nav .nav-item .nav-link.active {
+    color: var(--jb-gold-light);
+}
+
+#sideNav .navbar-brand .img-profile {
+    border-color: rgba(232, 190, 92, 0.35);
+}
+
+/* Theme accent colors */
+.text-primary {
+    color: var(--jb-navy) !important;
+}
+
+h1 .text-primary {
+    color: var(--jb-gold) !important;
+}
+
+.resume-section .flex-shrink-0 .text-primary {
+    color: var(--jb-gold) !important;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+a {
+    color: #1d4f8c;
+}
+
+a:hover {
+    color: var(--jb-navy);
+}
+
+.subheading {
+    color: var(--jb-ink);
+}
+
+.firm-note {
+    display: block;
+    font-family: "Muli", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 400;
+    text-transform: none;
+    color: var(--jb-muted);
+    margin-top: 0.15rem;
+}
+
+.lead {
+    color: var(--jb-ink);
+    max-width: 52rem;
+}
+
+/* Experience bullet lists */
+.exp-list {
+    padding-left: 1.15rem;
+    margin-bottom: 0;
+}
+
+.exp-list li {
+    margin-bottom: 0.4rem;
+    line-height: 1.55;
+}
+
+.exp-list li::marker {
+    color: var(--jb-gold);
+}
+
+/* Social icons */
+.social-icons .social-icon {
+    background-color: var(--jb-navy);
+}
+
+.social-icons .social-icon:hover {
+    background-color: var(--jb-gold);
+}
+
+/* Skill cards */
+.skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+}
+
+.skill-card {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+    background-color: var(--jb-card);
+    border-left: 4px solid var(--jb-gold);
+    border-radius: 0.5rem;
+    font-weight: 800;
+    color: var(--jb-navy);
+}
+
+.skill-card i {
+    font-size: 1.5rem;
+    color: var(--jb-gold);
+}
+
+.fa-ul .fa-li .fa-check,
+.fa-ul .fa-li .fa-language {
+    color: var(--jb-navy);
+}
+
+/* Interest cards */
+.interest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.25rem;
+}
+
+.interest-card {
+    position: relative;
+    display: block;
+    padding: 1.5rem;
+    background-color: var(--jb-card);
+    border-radius: 0.75rem;
+    color: var(--jb-ink);
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+a.interest-card:hover {
+    color: var(--jb-ink);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(16, 42, 74, 0.12);
+}
+
+.interest-card > i {
+    font-size: 2rem;
+    color: var(--jb-gold);
+    margin-bottom: 0.75rem;
+}
+
+.interest-card h3 {
+    font-size: 1.6rem;
+    color: var(--jb-navy);
+}
+
+.interest-card p {
+    margin-bottom: 0.75rem;
+}
+
+.interest-link {
+    font-weight: 800;
+    color: #1d4f8c;
+}
+
+/* Footer */
+.site-footer {
+    padding: 2rem 3rem;
+    background-color: var(--jb-card);
+    color: var(--jb-muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.site-footer p {
+    margin: 0;
+}
