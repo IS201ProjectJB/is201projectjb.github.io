@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-labelledby="t">
+  <title id="t">Illustration of snowy peaks at sunrise with a skier carving down the slope</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14365c"/>
+      <stop offset="0.55" stop-color="#5b86b5"/>
+      <stop offset="1" stop-color="#f3c98b"/>
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8aa6c6"/><stop offset="1" stop-color="#6c8bb0"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4d6f96"/><stop offset="1" stop-color="#365579"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde8f3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="500" fill="url(#sky)"/>
+  <circle cx="960" cy="150" r="48" fill="#ffe2a8" opacity="0.9"/>
+  <!-- far range -->
+  <path d="M0 330 L140 210 L230 280 L360 150 L470 260 L590 170 L720 290 L850 190 L980 280 L1100 200 L1200 260 L1200 500 L0 500 Z" fill="url(#far)"/>
+  <path d="M360 150 L400 190 L380 188 L362 200 L345 186 L325 182 Z M590 170 L626 204 L604 200 L590 210 L572 198 L556 202 Z M850 190 L884 222 L862 218 L850 228 L834 216 L818 220 Z" fill="#f4f8fc"/>
+  <!-- mid range -->
+  <path d="M0 400 L180 250 L300 340 L470 200 L640 360 L790 240 L960 350 L1100 270 L1200 330 L1200 500 L0 500 Z" fill="url(#mid)"/>
+  <path d="M470 200 L530 255 L500 250 L480 264 L458 248 L430 254 L440 236 Z M180 250 L228 290 L204 286 L186 296 L168 284 L146 288 Z M790 240 L840 282 L814 278 L796 290 L776 278 L752 282 Z" fill="#f4f8fc"/>
+  <!-- foreground slope -->
+  <path d="M0 500 L0 430 C 250 360 520 330 760 380 C 950 420 1080 470 1200 440 L1200 500 Z" fill="url(#snow)"/>
+  <!-- ski track -->
+  <path d="M1080 470 C 980 430 930 470 860 432 C 800 400 760 430 700 404" fill="none" stroke="#b9cde2" stroke-width="5" stroke-linecap="round"/>
+  <!-- pines -->
+  <g fill="#1f3b2d">
+    <path d="M90 455 l22 -60 l22 60 Z"/><path d="M128 462 l18 -48 l18 48 Z"/>
+    <path d="M1040 452 l20 -54 l20 54 Z"/><path d="M1080 458 l16 -42 l16 42 Z"/>
+  </g>
+  <!-- skier -->
+  <g transform="translate(690 372) rotate(-12)">
+    <line x1="-26" y1="32" x2="30" y2="26" stroke="#0a1d34" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-6 28 L0 8 L10 -6 L4 -24" fill="none" stroke="#c9962b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4 -16 L-14 -6 M6 -14 L24 -4" stroke="#c9962b" stroke-width="6" stroke-linecap="round"/>
+    <line x1="-14" y1="-6" x2="-24" y2="24" stroke="#0a1d34" stroke-width="2.5"/>
+    <line x1="24" y1="-4" x2="34" y2="22" stroke="#0a1d34" stroke-width="2.5"/>
+    <circle cx="5" cy="-33" r="8" fill="#102a4a"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" role="img" aria-labelledby="t2">
+  <title id="t2">North American trail difficulty symbols: green circle, blue square, black diamond, and double black diamond</title>
+  <rect width="880" height="230" rx="18" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <circle cx="110" cy="90" r="48" fill="#1e8e3e"/>
+    <text x="110" y="175" font-size="22" font-weight="700" fill="#102a4a">Green Circle</text>
+    <text x="110" y="202" font-size="17" fill="#4a5563">Easiest</text>
+
+    <rect x="282" y="42" width="96" height="96" fill="#1a5fb4"/>
+    <text x="330" y="175" font-size="22" font-weight="700" fill="#102a4a">Blue Square</text>
+    <text x="330" y="202" font-size="17" fill="#4a5563">Intermediate</text>
+
+    <rect x="516" y="56" width="68" height="68" fill="#111" transform="rotate(45 550 90)"/>
+    <text x="550" y="175" font-size="22" font-weight="700" fill="#102a4a">Black Diamond</text>
+    <text x="550" y="202" font-size="17" fill="#4a5563">Advanced</text>
+
+    <rect x="692" y="62" width="56" height="56" fill="#111" transform="rotate(45 720 90)"/>
+    <rect x="788" y="62" width="56" height="56" fill="#111" transform="rotate(45 816 90)"/>
+    <text x="768" y="175" font-size="22" font-weight="700" fill="#102a4a">Double Black</text>
+    <text x="768" y="202" font-size="17" fill="#4a5563">Experts only</text>
+  </g>
+</svg>
