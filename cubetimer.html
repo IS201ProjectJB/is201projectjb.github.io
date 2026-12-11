@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A speedcubing timer by Jaxon Bak: WCA-style scrambles, a live cube preview, inspection, penalties, and ao5/ao12 averages.">
+<title>Cube Timer | Jaxon Bak</title>
+<link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
+<style>
+  :root {
+    --bg: #0b1a2e;
+    --panel: #12253f;
+    --panel-2: #183150;
+    --line: #26446a;
+    --text: #e9eef5;
+    --muted: #9fb0c6;
+    --gold: #e8be5c;
+    --gold-dark: #c9962b;
+    --green: #3ecf6e;
+    --red: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 50% -10%, #17355c 0%, var(--bg) 60%);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  a { color: var(--gold); }
+  header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem;
+    padding: .9rem 1.5rem; border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 1.25rem; margin: 0; letter-spacing: .04em; }
+  header h1 span { color: var(--gold); }
+  header nav a { margin-left: 1.1rem; text-decoration: none; font-weight: 600; }
+  header nav a:hover { text-decoration: underline; }
+  main {
+    max-width: 1180px; margin: 0 auto; padding: 1.25rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.25rem;
+  }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.15rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; }
+  .controls .group { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; }
+  .seg button.on { background: var(--gold); color: #0b1a2e; }
+  button, .btn {
+    font: inherit; font-size: .9rem; font-weight: 600; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 8px; padding: .45rem .8rem; cursor: pointer;
+  }
+  button:hover { border-color: var(--gold); }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  label.toggle { display: inline-flex; gap: .45rem; align-items: center; color: var(--muted); font-size: .9rem; cursor: pointer; }
+  .scramble-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: center; margin-top: 1rem; }
+  #scramble {
+    font-family: Consolas, "Courier New", monospace; font-size: 1.35rem; line-height: 1.6; word-spacing: .25rem;
+    margin: 0; color: #fff;
+  }
+  .scramble-actions { display: flex; gap: .5rem; margin-top: .5rem; }
+  #net { width: 228px; height: 171px; display: block; }
+  .timer-zone {
+    margin-top: 1rem; user-select: none; -webkit-user-select: none; touch-action: none;
+    text-align: center; padding: 2.2rem 1rem 1.6rem; border-radius: 14px; cursor: pointer;
+    background: var(--panel); border: 1px solid var(--line); position: relative;
+  }
+  #time {
+    font-family: Consolas, "Courier New", monospace; font-variant-numeric: tabular-nums;
+    font-size: clamp(4rem, 13vw, 8.5rem); font-weight: 700; line-height: 1; color: #fff; transition: color .08s;
+  }
+  #time.holding { color: var(--red); }
+  #time.ready { color: var(--green); }
+  #time.inspecting { color: var(--gold); }
+  #hint { color: var(--muted); margin-top: .9rem; font-size: .95rem; }
+  kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 .35rem; font-family: inherit; }
+  #pbBanner {
+    position: absolute; top: .8rem; left: 50%; transform: translateX(-50%) scale(.9); opacity: 0;
+    background: var(--gold); color: #0b1a2e; font-weight: 800; padding: .3rem .9rem; border-radius: 999px;
+    transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap;
+  }
+  #pbBanner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  .last-actions { margin-top: .9rem; display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
+  .chart-panel { margin-top: 1rem; }
+  .chart-panel h2, aside h2 { font-size: 1rem; margin: 0 0 .6rem; color: var(--gold); letter-spacing: .03em; }
+  #chart { width: 100%; height: 220px; display: block; }
+  .legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin-top: .4rem; }
+  .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: .35rem; }
+  aside { display: flex; flex-direction: column; gap: 1.25rem; }
+  .stats { display: grid; grid-template-columns: auto 1fr 1fr; gap: .35rem .8rem; font-size: .95rem; }
+  .stats .h { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+  .stats .k { color: var(--muted); }
+  .stats .v { font-family: Consolas, "Courier New", monospace; font-weight: 700; }
+  .solves { max-height: 360px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: .35rem .4rem; text-align: left; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+  td.mono { font-family: Consolas, "Courier New", monospace; }
+  td .mini { padding: .1rem .4rem; font-size: .75rem; margin-right: .2rem; }
+  td .mini.on { background: var(--gold); color: #0b1a2e; }
+  .empty { color: var(--muted); font-size: .9rem; }
+  .side-actions { display: flex; justify-content: space-between; margin-top: .7rem; }
+  .about { font-size: .88rem; color: var(--muted); line-height: 1.55; }
+  .about strong { color: var(--text); }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 1.5rem 1rem 2rem; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    .scramble-row { grid-template-columns: 1fr; justify-items: center; }
+    #scramble { font-size: 1.1rem; text-align: center; }
+    .scramble-actions { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Jaxon's <span>Cube Timer</span></h1>
+  <nav>
+    <a href="skiing.html">&larr; Skiing page</a>
+    <a href="index.html">R&eacute;sum&eacute;</a>
+  </nav>
+</header>
+
+<main>
+  <section>
+    <div class="panel">
+      <div class="controls">
+        <div class="group">
+          <div class="seg" role="group" aria-label="Puzzle">
+            <button type="button" data-puzzle="3" class="on">3x3</button>
+            <button type="button" data-puzzle="2">2x2</button>
+          </div>
+          <label class="toggle"><input type="checkbox" id="inspection"> 15s WCA inspection</label>
+        </div>
+        <div class="group">
+          <button type="button" id="newScramble" title="Shortcut: N">New scramble</button>
+        </div>
+      </div>
+      <div class="scramble-row">
+        <div>
+          <p id="scramble" aria-live="polite"></p>
+          <div class="scramble-actions">
+            <button type="button" id="copyScramble">Copy</button>
+            <span id="copyMsg" class="empty"></span>
+          </div>
+        </div>
+        <svg id="net" viewBox="0 0 228 171" role="img" aria-label="Preview of the scrambled cube, unfolded"></svg>
+      </div>
+    </div>
+
+    <div class="timer-zone" id="zone" aria-label="Timer. Hold space or press and hold here, then release to start.">
+      <div id="pbBanner">New personal best!</div>
+      <div id="time">0.00</div>
+      <div id="hint">Hold <kbd>Space</kbd> (or press and hold here) until the time turns green, then release to start. Press any key or tap to stop.</div>
+      <div class="last-actions" id="lastActions" hidden>
+        <button type="button" id="lastPlus2">+2</button>
+        <button type="button" id="lastDnf">DNF</button>
+        <button type="button" id="lastDelete">Delete</button>
+      </div>
+    </div>
+
+    <div class="panel chart-panel">
+      <h2>Progress (last 50 solves)</h2>
+      <canvas id="chart" aria-label="Chart of solve times"></canvas>
+      <div class="legend">
+        <span><i style="background:#7fb3ff"></i>Single</span>
+        <span><i style="background:#e8be5c"></i>Rolling ao5</span>
+        <span><i style="background:#3ecf6e"></i>My competition PR (18.88s, 3x3)</span>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <h2>Session statistics</h2>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="panel">
+      <h2>Solves</h2>
+      <div class="solves" id="solves"></div>
+      <div class="side-actions">
+        <button type="button" id="exportBtn">Copy times</button>
+        <button type="button" id="resetBtn">Clear session</button>
+      </div>
+    </div>
+    <div class="panel about">
+      <h2>How it works</h2>
+      <p><strong>Scrambles</strong> are random-move scrambles like the ones used in competition practice: 25 moves for 3x3 and 10 for 2x2, with no repeated or redundant turns.</p>
+      <p><strong>The preview</strong> is a real cube simulation. Every sticker is tracked in 3D and rotated by each move, so you can check your scramble before you start.</p>
+      <p><strong>Averages</strong> follow WCA rules: ao5 and ao12 drop the best and worst solve, and two DNFs make the whole average a DNF.</p>
+      <p><strong>Shortcuts:</strong> <kbd>N</kbd> new scramble, <kbd>Esc</kbd> cancel, <kbd>Ctrl</kbd>+<kbd>Z</kbd> delete last solve.</p>
+    </div>
+  </aside>
+</main>
+
+<footer>Built by Jaxon Bak with help from AI · <a href="skiing.html">Skiing</a> · <a href="index.html">R&eacute;sum&eacute;</a></footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- Storage (safe if blocked) ---------------- */
+  const store = {
+    get(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ }
+    }
+  };
+
+  /* ---------------- Cube model ---------------- */
+  // Each sticker has a cubie position p and an outward normal n. A move rotates every
+  // sticker whose position lies in the turned layer. Works for 2x2 (coords +-1) and 3x3 (-1, 0, 1).
+  const COLORS = { U: "#ffffff", D: "#ffd500", F: "#009b48", B: "#0046ad", R: "#b71234", L: "#ff5800" };
+  const FACES = {
+    U: { axis: 1, sign: 1 }, D: { axis: 1, sign: -1 },
+    R: { axis: 0, sign: 1 }, L: { axis: 0, sign: -1 },
+    F: { axis: 2, sign: 1 }, B: { axis: 2, sign: -1 }
+  };
+
+  function rotate(v, axis, quarter) {
+    // quarter = +1 is a right-handed +90 degree turn about the axis
+    let [x, y, z] = v;
+    const times = ((quarter % 4) + 4) % 4;
+    for (let i = 0; i < times; i++) {
+      if (axis === 0) [x, y, z] = [x, -z, y];
+      else if (axis === 1) [x, y, z] = [z, y, -x];
+      else [x, y, z] = [-y, x, z];
+    }
+    return [x, y, z];
+  }
+
+  function solvedCube(n) {
+    const coords = n === 3 ? [-1, 0, 1] : [-1, 1];
+    const stickers = [];
+    for (const f of Object.keys(FACES)) {
+      const { axis, sign } = FACES[f];
+      for (const a of coords) for (const b of coords) {
+        const p = [0, 0, 0];
+        const others = [0, 1, 2].filter(i => i !== axis);
+        p[axis] = sign; p[others[0]] = a; p[others[1]] = b;
+        const normal = [0, 0, 0]; normal[axis] = sign;
+        stickers.push({ p, n: normal, color: f });
+      }
+    }
+    return { n, stickers };
+  }
+
+  function applyMove(cube, move) {
+    const face = move[0];
+    const { axis, sign } = FACES[face];
+    const amount = move.endsWith("2") ? 2 : move.endsWith("'") ? -1 : 1;
+    // Clockwise (looking at the face) is -90 degrees about the face's outward axis.
+    const quarter = -sign * amount;
+    for (const s of cube.stickers) {
+      if (s.p[axis] === sign) {
+        s.p = rotate(s.p, axis, quarter);
+        s.n = rotate(s.n, axis, quarter);
+      }
+    }
+  }
+
+  function faceOf(normal) {
+    for (const f of Object.keys(FACES)) {
+      const { axis, sign } = FACES[f];
+      if (normal[axis] === sign) return f;
+    }
+    return null;
+  }
+
+  function facelets(cube) {
+    // Returns {U: [[color...]...], ...} using a standard unfolded-net orientation.
+    const n = cube.n;
+    const idx = v => Math.round((v + 1) * (n - 1) / 2);
+    const out = {};
+    for (const f of Object.keys(FACES)) out[f] = Array.from({ length: n }, () => Array(n).fill(null));
+    for (const s of cube.stickers) {
+      const f = faceOf(s.n);
+      const [x, y, z] = s.p;
+      let row, col;
+      switch (f) {
+        case "U": col = idx(x); row = idx(z); break;
+        case "D": col = idx(x); row = idx(-z); break;
+        case "F": col = idx(x); row = idx(-y); break;
+        case "B": col = idx(-x); row = idx(-y); break;
+        case "R": col = idx(-z); row = idx(-y); break;
+        case "L": col = idx(z); row = idx(-y); break;
+      }
+      out[f][row][col] = s.color;
+    }
+    return out;
+  }
+
+  /* ---------------- Scrambles ---------------- */
+  const AXIS_OF = { U: 1, D: 1, R: 0, L: 0, F: 2, B: 2 };
+  function randomInt(max) {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const a = new Uint32Array(1); window.crypto.getRandomValues(a); return a[0] % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+  function makeScramble(n) {
+    const faces = n === 3 ? ["U", "D", "R", "L", "F", "B"] : ["U", "R", "F"];
+    const length = n === 3 ? 25 : 10;
+    const mods = ["", "'", "2"];
+    const moves = [];
+    while (moves.length < length) {
+      const f = faces[randomInt(faces.length)];
+      const last = moves[moves.length - 1];
+      const prev = moves[moves.length - 2];
+      if (last && last[0] === f) continue;                                   // no R R
+      if (last && prev && AXIS_OF[last[0]] === AXIS_OF[f] && AXIS_OF[prev[0]] === AXIS_OF[f]) continue; // no R L R
+      moves.push(f + mods[randomInt(3)]);
+    }
+    return moves;
+  }
+
+  /* ---------------- Net drawing ---------------- */
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function drawNet(moves, n) {
+    const cube = solvedCube(n);
+    moves.forEach(m => applyMove(cube, m));
+    const fl = facelets(cube);
+    const svg = document.getElementById("net");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const faceSize = 54, gap = 3, pad = 1.5;
+    const pos = { U: [1, 0], L: [0, 1], F: [1, 1], R: [2, 1], B: [3, 1], D: [1, 2] };
+    const cell = faceSize / n;
+    for (const f of Object.keys(pos)) {
+      const [fx, fy] = pos[f];
+      const ox = fx * (faceSize + gap) + pad, oy = fy * (faceSize + gap) + pad;
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const rect = document.createElementNS(SVG_NS, "rect");
+        rect.setAttribute("x", (ox + c * cell + 0.8).toFixed(2));
+        rect.setAttribute("y", (oy + r * cell + 0.8).toFixed(2));
+        rect.setAttribute("width", (cell - 1.6).toFixed(2));
+        rect.setAttribute("height", (cell - 1.6).toFixed(2));
+        rect.setAttribute("rx", "2");
+        rect.setAttribute("fill", COLORS[fl[f][r][c]]);
+        rect.setAttribute("stroke", "#0b1a2e");
+        rect.setAttribute("stroke-width", "0.8");
+        svg.appendChild(rect);
+      }
+    }
+  }
+
+  /* ---------------- Time helpers ---------------- */
+  const DNF = Infinity;
+  function effective(s) { return s.penalty === "DNF" ? DNF : s.ms + (s.penalty === "+2" ? 2000 : 0); }
+  function fmt(ms) {
+    if (ms === null || ms === undefined) return "-";
+    if (ms === DNF) return "DNF";
+    const cs = Math.floor(ms / 10);
+    const minutes = Math.floor(cs / 6000);
+    const secs = Math.floor((cs % 6000) / 100);
+    const hund = cs % 100;
+    const h = String(hund).padStart(2, "0");
+    return minutes > 0 ? minutes + ":" + String(secs).padStart(2, "0") + "." + h : secs + "." + h;
+  }
+  function fmtSolve(s) {
+    if (s.penalty === "DNF") return "DNF(" + fmt(s.ms) + ")";
+    return fmt(effective(s)) + (s.penalty === "+2" ? "+" : "");
+  }
+  function average(list) {
+    // WCA trimmed average of the given solves
+    const n = list.length;
+    const trim = n <= 12 ? 1 : Math.ceil(n * 0.05);
+    const times = list.map(effective).sort((a, b) => a - b);
+    const dnfs = times.filter(t => t === DNF).length;
+    if (dnfs > trim) return DNF;
+    const kept = times.slice(trim, n - trim);
+    // WCA rounds averages to the nearest hundredth
+    return Math.round(kept.reduce((a, b) => a + b, 0) / kept.length / 10) * 10;
+  }
+  function aoAt(solves, i, size) { return i + 1 >= size ? average(solves.slice(i + 1 - size, i + 1)) : null; }
+
+  /* ---------------- State ---------------- */
+  let puzzle = store.get("ct-puzzle", 3) === 2 ? 2 : 3;
+  let sessions = store.get("ct-sessions", { 2: [], 3: [] });
+  if (!sessions[2]) sessions[2] = [];
+  if (!sessions[3]) sessions[3] = [];
+  let scramble = makeScramble(puzzle);
+  let state = "idle";          // idle | holding | ready | running | inspecting
+  let holdTimer = null;
+  let startTime = 0, rafId = 0, inspectStart = 0, inspectPenalty = null, inspectRaf = 0;
+  let pendingInspectRelease = false, blockUntilRelease = false, holdFrom = "idle";
+
+  const el = id => document.getElementById(id);
+  const timeEl = el("time"), zone = el("zone");
+  el("inspection").checked = !!store.get("ct-inspection", false);
+
+  function solves() { return sessions[puzzle]; }
+  function save() { store.set("ct-sessions", sessions); }
+
+  /* ---------------- Rendering ---------------- */
+  function renderScramble() {
+    el("scramble").textContent = scramble.join("  ");
+    drawNet(scramble, puzzle);
+  }
+
+  function renderStats() {
+    const s = solves();
+    const eff = s.map(effective);
+    const valid = eff.filter(t => t !== DNF);
+    let best5 = null, best12 = null;
+    for (let i = 0; i < s.length; i++) {
+      const a5 = aoAt(s, i, 5), a12 = aoAt(s, i, 12);
+      if (a5 !== null && (best5 === null || a5 < best5)) best5 = a5;
+      if (a12 !== null && (best12 === null || a12 < best12)) best12 = a12;
+    }
+    const last = s.length - 1;
+    const rows = [
+      ["", "Current", "Best"],
+      ["Single", s.length ? fmt(eff[last]) : "-", valid.length ? fmt(Math.min(...valid)) : (s.length ? "DNF" : "-")],
+      ["ao5", fmt(aoAt(s, last, 5)), fmt(best5)],
+      ["ao12", fmt(aoAt(s, last, 12)), fmt(best12)],
+      ["Mean", valid.length ? fmt(valid.reduce((a, b) => a + b, 0) / valid.length) : "-", ""],
+      ["Solves", String(s.length) + (s.length - valid.length ? " (" + (s.length - valid.length) + " DNF)" : ""), ""]
+    ];
+    const box = el("stats");
+    box.innerHTML = "";
+    rows.forEach((r, ri) => r.forEach((c, ci) => {
+      const d = document.createElement("div");
+      d.className = ri === 0 ? "h" : ci === 0 ? "k" : "v";
+      d.textContent = c;
+      box.appendChild(d);
+    }));
+  }
+
+  function renderSolves() {
+    const s = solves();
+    const box = el("solves");
+    if (!s.length) { box.innerHTML = '<p class="empty">No solves yet. Hold space to start your first one.</p>'; return; }
+    const table = document.createElement("table");
+    table.innerHTML = "<thead><tr><th>#</th><th>Time</th><th>ao5</th><th></th></tr></thead>";
+    const tb = document.createElement("tbody");
+    for (let i = s.length - 1; i >= 0; i--) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = '<td>' + (i + 1) + '</td><td class="mono">' + fmtSolve(s[i]) + '</td><td class="mono">' + fmt(aoAt(s, i, 5)) + '</td>';
+      const td = document.createElement("td");
+      [["+2", "+2"], ["DNF", "DNF"], ["✕", "del"]].forEach(([label, action]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "mini" + (s[i].penalty === action ? " on" : ""); b.textContent = label;
+        b.title = action === "del" ? "Delete solve" : "Toggle " + label;
+        b.addEventListener("click", () => editSolve(i, action));
+        td.appendChild(b);
+      });
+      tr.appendChild(td);
+      tr.title = "Scramble: " + s[i].scramble;
+      tb.appendChild(tr);
+    }
+    table.appendChild(tb);
+    box.innerHTML = "";
+    box.appendChild(table);
+  }
+
+  function renderChart() {
+    const canvas = el("chart");
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const all = solves();
+    const start = Math.max(0, all.length - 50);
+    const s = all.slice(start);
+    const pts = s.map(effective);
+    const ao5 = s.map((_, i) => aoAt(all, start + i, 5));
+    const PR = 18880;
+    const finite = pts.concat(ao5).filter(v => v !== null && v !== DNF);
+    if (puzzle === 3) finite.push(PR);
+    ctx.font = "12px Segoe UI, Arial, sans-serif";
+    if (!s.length) {
+      ctx.fillStyle = "#9fb0c6"; ctx.textAlign = "center";
+      ctx.fillText("Your solves will show up here.", w / 2, h / 2);
+      return;
+    }
+    let lo = Math.min(...finite), hi = Math.max(...finite);
+    if (hi - lo < 2000) { hi += 1000; lo -= 1000; }
+    const span = hi - lo; lo = Math.max(0, lo - span * 0.1); hi = hi + span * 0.1;
+    const L = 46, R = 12, T = 10, B = 22;
+    const x = i => L + (s.length === 1 ? (w - L - R) / 2 : i * (w - L - R) / (s.length - 1));
+    const y = v => T + (hi - v) * (h - T - B) / (hi - lo);
+    // grid
+    ctx.strokeStyle = "#26446a"; ctx.fillStyle = "#9fb0c6"; ctx.lineWidth = 1; ctx.textAlign = "right";
+    for (let k = 0; k <= 4; k++) {
+      const v = lo + (hi - lo) * k / 4, yy = y(v);
+      ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w - R, yy); ctx.stroke();
+      ctx.fillText((v / 1000).toFixed(1) + "s", L - 6, yy + 4);
+    }
+    // PR line
+    if (puzzle === 3) {
+      ctx.strokeStyle = "#3ecf6e"; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(L, y(PR)); ctx.lineTo(w - R, y(PR)); ctx.stroke(); ctx.setLineDash([]);
+    }
+    function line(values, color, width) {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+      let pen = false;
+      values.forEach((v, i) => {
+        if (v === null || v === DNF) { pen = false; return; }
+        if (!pen) { ctx.moveTo(x(i), y(v)); pen = true; } else ctx.lineTo(x(i), y(v));
+      });
+      ctx.stroke();
+    }
+    line(pts, "#7fb3ff", 1.6);
+    line(ao5, "#e8be5c", 2.6);
+    pts.forEach((v, i) => {
+      if (v === DNF) { ctx.fillStyle = "#ff6b6b"; ctx.fillText("×", x(i) + 3, T + 10); return; }
+      ctx.fillStyle = "#7fb3ff"; ctx.beginPath(); ctx.arc(x(i), y(v), 2.6, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = "#9fb0c6"; ctx.textAlign = "left";
+    ctx.fillText("solve " + (start + 1), L, h - 6);
+    ctx.textAlign = "right"; ctx.fillText("solve " + all.length, w - R, h - 6);
+  }
+
+  function renderAll() { renderStats(); renderSolves(); renderChart(); }
+
+  /* ---------------- Solve editing ---------------- */
+  function editSolve(i, action) {
+    const s = solves();
+    if (!s[i]) return;
+    if (action === "del") s.splice(i, 1);
+    else s[i].penalty = s[i].penalty === action ? null : action;
+    save(); renderAll();
+    if (i === s.length - 1 || action === "del") showLast();
+  }
+  function showLast() {
+    const s = solves();
+    el("lastActions").hidden = !s.length;
+    if (s.length && state === "idle") timeEl.textContent = fmtSolve(s[s.length - 1]);
+    if (!s.length && state === "idle") timeEl.textContent = "0.00";
+  }
+
+  /* ---------------- Timer state machine ---------------- */
+  function setClass(c) { timeEl.className = c || ""; }
+
+  function pressStart() {
+    if (blockUntilRelease) return;
+    if (state === "running") { stopSolve(); return; }
+    if (state === "idle" && el("inspection").checked) { pendingInspectRelease = true; return; }
+    if (state === "idle" || state === "inspecting") {
+      const from = state;
+      state = "holding";
+      holdFrom = from;
+      setClass("holding");
+      holdTimer = setTimeout(() => { if (state === "holding") { state = "ready"; setClass("ready"); } }, 300);
+    }
+  }
+
+  function pressEnd() {
+    if (blockUntilRelease) { blockUntilRelease = false; return; }
+    if (pendingInspectRelease) { pendingInspectRelease = false; startInspection(); return; }
+    clearTimeout(holdTimer);
+    if (state === "ready") { startSolve(); return; }
+    if (state === "holding") {
+      state = holdFrom;
+      setClass(state === "inspecting" ? "inspecting" : "");
+    }
+  }
+
+  function startInspection() {
+    state = "inspecting"; inspectStart = performance.now(); inspectPenalty = null;
+    el("lastActions").hidden = true;
+    setClass("inspecting");
+    const tick = () => {
+      if (state !== "inspecting" && state !== "holding" && state !== "ready") return;
+      const t = (performance.now() - inspectStart) / 1000;
+      if (state === "inspecting") timeEl.textContent = t < 15 ? String(Math.ceil(15 - t)) : t < 17 ? "+2" : "DNF";
+      inspectRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  function startSolve() {
+    cancelAnimationFrame(inspectRaf);
+    if (holdFrom === "inspecting") {
+      const t = (performance.now() - inspectStart) / 1000;
+      inspectPenalty = t > 17 ? "DNF" : t > 15 ? "+2" : null;
+    } else inspectPenalty = null;
+    state = "running"; setClass(""); startTime = performance.now();
+    el("lastActions").hidden = true;
+    zone.focus && zone.blur();
+    const tick = () => {
+      if (state !== "running") return;
+      timeEl.textContent = fmt(performance.now() - startTime);
+      rafId = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  function stopSolve() {
+    const ms = Math.round(performance.now() - startTime);
+    cancelAnimationFrame(rafId);
+    state = "idle"; blockUntilRelease = true; setClass("");
+    const s = solves();
+    const prevBest = Math.min(Infinity, ...s.map(effective));
+    const solve = { ms, penalty: inspectPenalty, scramble: scramble.join(" "), at: Date.now() };
+    s.push(solve); save();
+    if (s.length > 1 && effective(solve) < prevBest) celebrate();
+    scramble = makeScramble(puzzle); renderScramble();
+    renderAll(); showLast();
+  }
+
+  function cancelAll() {
+    clearTimeout(holdTimer); cancelAnimationFrame(rafId); cancelAnimationFrame(inspectRaf);
+    state = "idle"; pendingInspectRelease = false; setClass(""); showLast();
+  }
+
+  function celebrate() {
+    const b = el("pbBanner"); b.classList.add("show");
+    setTimeout(() => b.classList.remove("show"), 2200);
+  }
+
+  /* ---------------- Input ---------------- */
+  function typing(e) { const t = e.target; return t && (t.tagName === "INPUT" && t.type === "text" || t.tagName === "TEXTAREA"); }
+
+  document.addEventListener("keydown", e => {
+    if (typing(e)) return;
+    if (state === "running") { e.preventDefault(); if (!e.repeat) pressStart(); return; }
+    if (e.code === "Space") { e.preventDefault(); if (!e.repeat) pressStart(); return; }
+    if (e.key === "Escape") { cancelAll(); return; }
+    if (state !== "idle") return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); const s = solves(); if (s.length) editSolve(s.length - 1, "del"); return; }
+    if (e.key.toLowerCase() === "n" && !e.ctrlKey && !e.metaKey) { scramble = makeScramble(puzzle); renderScramble(); }
+  });
+  document.addEventListener("keyup", e => {
+    if (typing(e)) return;
+    if (e.code === "Space") { e.preventDefault(); pressEnd(); return; }
+    if (blockUntilRelease) blockUntilRelease = false;
+  });
+
+  function isButton(e) { return e.target.closest && e.target.closest("button"); }
+  zone.addEventListener("pointerdown", e => { if (isButton(e)) return; e.preventDefault(); pressStart(); });
+  zone.addEventListener("pointerup", e => { if (isButton(e)) return; e.preventDefault(); pressEnd(); });
+  zone.addEventListener("pointercancel", () => { if (state === "holding" || state === "ready") pressEnd(); });
+  // Stop the timer with a tap anywhere while running
+  document.addEventListener("pointerdown", e => { if (state === "running" && !zone.contains(e.target)) { stopSolve(); blockUntilRelease = false; } });
+
+  /* ---------------- Buttons ---------------- */
+  document.querySelectorAll("[data-puzzle]").forEach(b => b.addEventListener("click", () => {
+    if (state !== "idle") return;
+    puzzle = Number(b.dataset.puzzle); store.set("ct-puzzle", puzzle);
+    document.querySelectorAll("[data-puzzle]").forEach(x => x.classList.toggle("on", x === b));
+    scramble = makeScramble(puzzle); renderScramble(); renderAll(); showLast();
+    b.blur();
+  }));
+  el("inspection").addEventListener("change", e => { store.set("ct-inspection", e.target.checked); e.target.blur(); });
+  el("newScramble").addEventListener("click", e => { scramble = makeScramble(puzzle); renderScramble(); e.currentTarget.blur(); });
+  el("copyScramble").addEventListener("click", e => {
+    const text = scramble.join(" ");
+    const done = () => { el("copyMsg").textContent = "Copied!"; setTimeout(() => el("copyMsg").textContent = "", 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => { el("copyMsg").textContent = text; });
+    else el("copyMsg").textContent = text;
+    e.currentTarget.blur();
+  });
+  el("lastPlus2").addEventListener("click", e => { const s = solves(); if (s.length) editSolve(s.length - 1, "+2"); e.currentTarget.blur(); });
+  el("lastDnf").addEventListener("click", e => { const s = solves(); if (s.length) editSolve(s.length - 1, "DNF"); e.currentTarget.blur(); });
+  el("lastDelete").addEventListener("click", e => { const s = solves(); if (s.length) editSolve(s.length - 1, "del"); e.currentTarget.blur(); });
+  el("exportBtn").addEventListener("click", e => {
+    const text = solves().map((s, i) => (i + 1) + ". " + fmtSolve(s) + "   " + s.scramble).join("\n") || "No solves yet.";
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copied!"; setTimeout(() => e.target.textContent = "Copy times", 1500); });
+    e.currentTarget.blur();
+  });
+  let resetArmed = false;
+  el("resetBtn").addEventListener("click", e => {
+    const b = e.currentTarget;
+    if (!resetArmed) { resetArmed = true; b.textContent = "Click again to clear"; setTimeout(() => { resetArmed = false; b.textContent = "Clear session"; }, 2500); return; }
+    sessions[puzzle] = []; save(); resetArmed = false; b.textContent = "Clear session"; renderAll(); showLast(); b.blur();
+  });
+  window.addEventListener("resize", renderChart);
+
+  /* ---------------- Start ---------------- */
+  document.querySelectorAll("[data-puzzle]").forEach(x => x.classList.toggle("on", Number(x.dataset.puzzle) === puzzle));
+  renderScramble(); renderAll(); showLast();
+
+  // Expose the cube model for testing
+  window.__cube = { solvedCube, applyMove, facelets, makeScramble, average, fmt };
+})();
+</script>
+</body>
+</html>
